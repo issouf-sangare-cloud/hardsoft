@@ -1,0 +1,106 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration | Hardsoft Technologies</title>
+<link rel="manifest" href="manifest-admin.json"><meta name="theme-color" content="#0b1237">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--b:#1a63f0;--n:#0b1237;--bg:#f4f5f9;--t:#121936;--m:#59627f;--l:#dde1ee;--d:#b3261e;--f:Montserrat,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+header{background:var(--n);color:#fff;padding:8px 14px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font:800 17px var(--f);letter-spacing:.06em;margin:0;flex:1}header h1 small{font-weight:600;color:#8fb5ff;letter-spacing:0;margin-left:6px}
+header :focus-visible{outline-color:#fff}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--l);border-radius:10px;background:#fff;margin:4px 0}
+button,.lk{cursor:pointer;border:0;border-radius:10px;padding:8px 16px;min-height:44px;font-weight:600;background:var(--b);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.sec{background:#fff;color:var(--t);border:1.5px solid var(--l)}
+header .lk,header button{background:rgba(255,255,255,.16);min-height:40px;font-size:14px;font-weight:500}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:56px;z-index:4;scrollbar-width:none}
+#tabs button{background:none;color:var(--t);border:1.5px solid var(--l);border-radius:99px;white-space:nowrap;min-height:40px}
+#tabs .on{background:var(--n);color:#fff;border-color:var(--n)}
+main{max-width:760px;margin:auto;padding:14px 14px 60px}
+.bar{display:flex;gap:8px;margin-bottom:10px}.bar input{margin:0}
+.rw{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--l);border-radius:12px;padding:10px;margin-bottom:8px}
+.rw.off{opacity:.6}.tx{flex:1;min-width:0}.tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx small{color:var(--m)}
+.th{width:56px;height:56px;border-radius:10px;background:#e6ebfa center/cover;flex:none}.th.big{width:100%;height:140px;margin-top:6px}
+.em{color:var(--m);text-align:center;padding:30px 0}.hint{color:var(--m)}
+label{font-weight:600;font-size:14px;display:block;margin-top:10px}
+label.ck{display:flex;gap:10px;align-items:center}label.ck input{width:auto;margin:0}
+.stk{display:grid;gap:8px;margin-top:14px}.stk label.lk{margin:0;font-size:16px}
+.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}.dn{color:var(--d)}
+.err{color:var(--d);font-size:14px;min-height:1.2em;margin:6px 0}
+dialog{border:0;border-radius:18px;padding:18px;width:min(480px,94vw);max-height:90vh;background:#fff;color:var(--t)}
+dialog::backdrop{background:rgba(18,25,54,.55)}dialog h2{margin:0 0 4px;font:800 20px var(--f)}
+#ts{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--t);color:#fff;padding:10px 16px;border-radius:999px;z-index:20}
+</style></head><body>
+<header><h1>ADMIN<small>Hardsoft</small></h1><button id="hi" hidden>Installer</button><a class="lk" href="index.html">Boutique</a></header>
+<div id="tabs"></div><main id="v"></main><dialog id="dg"></dialog><div id="ts" hidden role="status"></div>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=n=>(+n||0).toLocaleString('fr-FR')+' FCFA',nz=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const bg=u=>u?`background-image:url(${JSON.stringify(u)})`:'',K='s2s',DS={whatsapp:'',msg:"Bonjour Hardsoft Technologies, j'ai une question.",orange:'',moov:''};
+let tt;const toast=t=>{const e=$('#ts');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2200)};
+const norm=d=>{d=d&&typeof d=='object'?d:{};d.products||=[];d.categories||=[];d.zones||=[];d.settings={...DS,...(d.settings||{})};return d};
+let D,tab='p',sq='',dirty=localStorage.getItem('s2s_d')=='1';
+try{const L=JSON.parse(localStorage.getItem(K)||'null');if(L&&typeof L=='object')D=L}catch(e){}
+D=norm(D||JSON.parse(JSON.stringify(window.S2S||{})));
+function save(){dirty=true;try{localStorage.setItem(K,JSON.stringify(D));localStorage.setItem('s2s_d','1')}catch(e){toast('Stockage plein : réduisez le nombre ou la taille des photos')}}
+const nid=a=>Math.max(0,...a.map(x=>+x.id||0))+1,cn=id=>(D.categories.find(c=>c.id==id)||{}).name||'Sans catégorie';
+const rs=f=>new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.72))};i.onerror=()=>r('');i.src=u});
+function fm(title,FL,v,ok,del){
+ const g=$('#dg');let im=v.image_url||'';
+ g.innerHTML=`<h2>${title}</h2>`+FL.map(f=>{const x=v[f.k]??'',id='f_'+f.k;
+  if(f.t=='check')return `<label class="ck"><input type="checkbox" id="${id}" ${x?'checked':''}>${f.l}</label>`;
+  if(f.t=='select')return `<label for="${id}">${f.l}</label><select id="${id}">${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]==x?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  if(f.t=='area')return `<label for="${id}">${f.l}</label><textarea id="${id}" rows="3">${esc(x)}</textarea>`;
+  if(f.t=='img')return `<label for="${id}f">${f.l}</label><div class="th big" id="ip" style="${esc(bg(x))}"></div><input type="file" accept="image/*" id="${id}f"><input id="${id}" placeholder="ou collez l'adresse d'une image" value="${String(x).startsWith('data:')?'':esc(x)}">`;
+  return `<label for="${id}">${f.l}</label><input id="${id}" type="${f.t||'text'}" ${f.t=='number'?'inputmode="decimal" min="0"':''} value="${esc(x)}" placeholder="${esc(f.p||'')}">`}).join('')
+ +`<p class="err" id="fe"></p><div class="row">${del?'<button class="sec dn" id="fd">Supprimer</button>':''}<button class="sec" id="fc">Annuler</button><button id="fo">Enregistrer</button></div>`;
+ const fi=$('#f_image_urlf'),iu=$('#f_image_url');
+ if(fi){fi.onchange=async()=>{if(fi.files[0]){im=await rs(fi.files[0]);iu.value='';$('#ip').style.cssText=bg(im)}};iu.oninput=()=>{im=iu.value.trim();$('#ip').style.cssText=bg(im)}}
+ $('#fc').onclick=()=>g.close();
+ if(del)$('#fd').onclick=()=>{if(confirm('Supprimer définitivement ?')){del();g.close();save();render()}};
+ $('#fo').onclick=()=>{const o={};FL.forEach(f=>{const e=$('#f_'+f.k);o[f.k]=f.t=='check'?e.checked:f.t=='img'?im:e.value.trim()});const r=ok(o);if(r)$('#fe').textContent=r;else{g.close();save();render();toast('Enregistré')}};
+ g.showModal()}
+const pf=()=>[{k:'name',l:'Nom du produit'},{k:'price',l:'Prix (FCFA)',t:'number'},{k:'category_id',l:'Catégorie',t:'select',o:[['','Sans catégorie'],...D.categories.map(c=>[c.id,c.name])]},{k:'kind',l:'Type',t:'select',o:[['physique','Produit physique (livraison)'],['service','Service'],['numerique','Numérique']]},{k:'stock',l:'Stock (vide = illimité)',t:'number'},{k:'variants',l:'Variantes, séparées par des virgules',p:'Ex. 8 Go, 16 Go'},{k:'description',l:'Description',t:'area'},{k:'image_url',l:'Photo'  ,t:'img'},{k:'active',l:'Visible dans la boutique',t:'check'}];
+const A={
+ np:()=>A.ep(0),
+ ep:i=>{const e=D.products.find(p=>p.id==i),v=e?{...e,variants:(e.variants||[]).join(', '),active:e.active!==false}:{kind:'physique',active:true};
+  fm(e?'Modifier le produit':'Nouveau produit',pf(),v,o=>{const price=+o.price;if(!o.name)return 'Indiquez le nom.';if(o.price===''||!(price>=0))return 'Indiquez un prix valide.';
+   const q={id:e?e.id:nid(D.products),name:o.name,price,category_id:o.category_id===''?null:+o.category_id,kind:o.kind,stock:o.kind=='physique'&&o.stock!==''?Math.max(0,+o.stock):'',variants:o.variants?o.variants.split(',').map(s=>s.trim()).filter(Boolean):[],description:o.description,image_url:o.image_url,active:o.active};
+   e?Object.assign(e,q):D.products.push(q)},e&&(()=>{D.products=D.products.filter(p=>p.id!=i)}))},
+ nc:()=>A.ec(0),
+ ec:i=>{const e=D.categories.find(c=>c.id==i);fm(e?'Renommer la catégorie':'Nouvelle catégorie',[{k:'name',l:'Nom'}],e||{},o=>{if(!o.name)return 'Indiquez le nom.';e?e.name=o.name:D.categories.push({id:nid(D.categories),name:o.name})},e&&(()=>{D.categories=D.categories.filter(c=>c.id!=i);D.products.forEach(p=>{if(p.category_id==i)p.category_id=null})}))},
+ nzn:()=>A.ez(0),
+ ez:i=>{const e=D.zones.find(z=>z.id==i);fm(e?'Modifier la zone':'Nouvelle zone',[{k:'name',l:'Nom de la zone'},{k:'fee',l:'Frais de livraison (FCFA)',t:'number'},{k:'local',l:'Zone locale : paiement à la livraison possible',t:'check'}],e||{},o=>{if(!o.name)return 'Indiquez le nom.';const q={name:o.name,fee:+o.fee||0,local:o.local};e?Object.assign(e,q):D.zones.push({id:nid(D.zones),...q})},e&&(()=>{D.zones=D.zones.filter(z=>z.id!=i)}))},
+ ss:()=>{D.settings={...D.settings,whatsapp:$('#sw').value.replace(/\D/g,''),msg:$('#sm').value.trim(),orange:$('#so').value.trim(),moov:$('#sv').value.trim()};save();render();toast('Réglages enregistrés')},
+ dl:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.S2S='+JSON.stringify(D,null,1)+';\n'],{type:'text/javascript'}));a.download='data.js';a.click();dirty=false;try{localStorage.setItem('s2s_d','0')}catch(e){}render()},
+ rs:()=>{if(!confirm('Annuler les modifications faites sur cet appareil ?'))return;try{localStorage.removeItem(K);localStorage.setItem('s2s_d','0')}catch(e){}D=norm(JSON.parse(JSON.stringify(window.S2S||{})));dirty=false;render();toast('Version publiée rechargée')}
+};
+const row=(t,s,a,i,th)=>`<div class="rw"><div class="th" style="${esc(bg(th))}" ${th===undefined?'hidden':''}></div><div class="tx"><b>${esc(t)}</b><small>${esc(s)}</small></div><button class="sec" data-a="${a}" data-i="${i}">Modifier</button></div>`;
+const pl=()=>{$('#pl').innerHTML=D.products.filter(p=>nz(p.name).includes(nz(sq))).map(p=>`<div class="rw${p.active===false?' off':''}"><div class="th" style="${esc(bg(p.image_url))}"></div><div class="tx"><b>${esc(p.name)}</b><small>${F(p.price)} · ${esc(cn(p.category_id))}${p.kind=='physique'&&p.stock!==''&&p.stock!=null?' · stock '+p.stock:''}${p.active===false?' · masqué':''}</small></div><button class="sec" data-a="ep" data-i="${p.id}">Modifier</button></div>`).join('')||'<p class="em">Aucun produit. Touchez Ajouter.</p>'};
+const V={
+ p:()=>`<div class="bar"><input id="sq" type="search" placeholder="Rechercher un produit" value="${esc(sq)}" aria-label="Rechercher"><button data-a="np">Ajouter</button></div><div id="pl"></div>`,
+ c:()=>`<div class="bar"><button data-a="nc" style="flex:1">Ajouter une catégorie</button></div>`+(D.categories.map(c=>row(c.name,D.products.filter(p=>p.category_id==c.id).length+' produit(s)','ec',c.id)).join('')||'<p class="em">Aucune catégorie.</p>'),
+ z:()=>`<div class="bar"><button data-a="nzn" style="flex:1">Ajouter une zone</button></div>`+(D.zones.map(z=>row(z.name,F(z.fee)+(z.local?' · paiement à la livraison possible':''),'ez',z.id)).join('')||'<p class="em">Ajoutez au moins une zone : elle est obligatoire pour commander un produit physique.</p>'),
+ s:()=>{const s=D.settings;return `<label for="sw">Numéro WhatsApp de la boutique</label><input id="sw" type="tel" inputmode="numeric" value="${esc(s.whatsapp)}" placeholder="22670000000"><span class="hint">Format international, chiffres seulement, sans le +.</span><label for="sm">Message d'accueil WhatsApp</label><textarea id="sm" rows="2">${esc(s.msg)}</textarea><label for="so">Numéro Orange Money</label><input id="so" type="tel" value="${esc(s.orange)}"><label for="sv">Numéro Moov Money</label><input id="sv" type="tel" value="${esc(s.moov)}"><div class="row"><button data-a="ss">Enregistrer</button></div>`},
+ b:()=>`<p>${dirty?'<b>Des modifications ne sont pas encore publiées.</b>':'Aucune modification en attente.'}</p><ol><li>Touchez <b>Télécharger data.js</b>.</li><li>Remplacez data.js dans le dossier de votre site, à côté de index.html.</li><li>Rechargez la boutique : vos clients voient les changements.</li></ol><div class="stk"><button data-a="dl">Télécharger data.js</button><a class="lk sec" href="index.html?apercu">Voir l'aperçu de la boutique</a><label class="lk sec" for="imf">Importer un data.js existant</label><input type="file" id="imf" accept=".js,.json,text/javascript" hidden><button class="sec dn" data-a="rs">Annuler mes modifications locales</button></div>`
+};
+function render(){
+ $('#tabs').innerHTML=[['p','Produits'],['c','Catégories'],['z','Zones'],['s','Réglages'],['b','Publier']].map(([k,l])=>`<button data-t="${k}" class="${k==tab?'on':''}">${l}${k=='b'&&dirty?' •':''}</button>`).join('');
+ $('#v').innerHTML=V[tab]();if(tab=='p')pl()}
+document.body.onclick=e=>{const t=e.target.closest('[data-t],[data-a]');if(!t)return;if(t.dataset.t){tab=t.dataset.t;render();return}const f=A[t.dataset.a];if(f)f(+t.dataset.i)};
+document.body.oninput=e=>{if(e.target.id=='sq'){sq=e.target.value;pl()}};
+document.body.onchange=async e=>{if(e.target.id!='imf'||!e.target.files[0])return;const t=await e.target.files[0].text(),w={};try{new Function('window',t)(w)}catch(x){try{w.S2S=JSON.parse(t)}catch(y){}}
+ if(!w.S2S)return toast('Fichier illisible');D=norm(w.S2S);save();render();toast('Données importées')};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let dp=null;const hi=$('#hi'),sm=matchMedia('(display-mode: standalone)'),ios=/iphone|ipad|ipod/i.test(navigator.userAgent),isStand=()=>sm.matches||navigator.standalone,done=()=>{hi.hidden=true;dp=null};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!isStand())hi.hidden=false});
+if(ios&&!isStand())hi.hidden=false;
+hi.onclick=async()=>{if(!dp)return alert("Touchez Partager, puis « Sur l'écran d'accueil ».");const p=dp;hi.hidden=true;p.prompt();await p.userChoice;dp=null};
+addEventListener('appinstalled',done);
+render();
+</script></body></html>
