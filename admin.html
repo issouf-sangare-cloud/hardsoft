@@ -33,9 +33,18 @@ label.ck{display:flex;gap:10px;align-items:center}label.ck input{width:auto;marg
 .err{color:var(--d);font-size:14px;min-height:1.2em;margin:6px 0}
 dialog{border:0;border-radius:18px;padding:18px;width:min(480px,94vw);max-height:90vh;background:#fff;color:var(--t)}
 dialog::backdrop{background:rgba(18,25,54,.55)}dialog h2{margin:0 0 4px;font:800 20px var(--f)}
+#lk{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0b1237 40%,#1a3f9f)}
+#lk form{width:min(380px,100%);background:#fff;border-radius:18px;padding:22px}
+#lk img{width:64px;height:64px;border-radius:14px;display:block;margin:0 auto 10px}
+#lk h2{text-align:center;margin:0 0 6px}#lk button{width:100%;margin-top:12px}
+#lk button.lnk{background:none;color:var(--b);min-height:40px;margin-top:2px}
+.locked header,.locked #tabs,.locked main{display:none}
 #ts{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--t);color:#fff;padding:10px 16px;border-radius:999px;z-index:20}
 </style></head><body>
-<header><h1>ADMIN<small>Hardsoft</small></h1><button id="hi" hidden>Installer</button><a class="lk" href="index.html">Boutique</a></header>
+<header><h1>ADMIN<small>Hardsoft</small></h1><button id="lkb">Verrouiller</button><button id="hi" hidden>Installer</button><a class="lk" href="index.html">Boutique</a></header>
+<div id="lk" hidden><form id="lform"><img src="icon-192.png" alt="" width="64" height="64"><h2 id="lt"></h2><p class="hint" id="lh" style="text-align:center;margin:0 0 8px"></p>
+<label for="lp">Mot de passe</label><input id="lp" type="password" required><div id="l2w"><label for="l2">Confirmer le mot de passe</label><input id="l2" type="password" autocomplete="new-password"></div>
+<p class="err" id="le" role="alert"></p><button id="lg">Continuer</button><button type="button" class="lnk" id="lf">Mot de passe oublié</button></form></div>
 <div id="tabs"></div><main id="v"></main><dialog id="dg"></dialog><div id="ts" hidden role="status"></div>
 <script src="data.js"></script>
 <script>
@@ -76,6 +85,7 @@ const A={
  ec:i=>{const e=D.categories.find(c=>c.id==i);fm(e?'Renommer la catégorie':'Nouvelle catégorie',[{k:'name',l:'Nom'}],e||{},o=>{if(!o.name)return 'Indiquez le nom.';e?e.name=o.name:D.categories.push({id:nid(D.categories),name:o.name})},e&&(()=>{D.categories=D.categories.filter(c=>c.id!=i);D.products.forEach(p=>{if(p.category_id==i)p.category_id=null})}))},
  nzn:()=>A.ez(0),
  ez:i=>{const e=D.zones.find(z=>z.id==i);fm(e?'Modifier la zone':'Nouvelle zone',[{k:'name',l:'Nom de la zone'},{k:'fee',l:'Frais de livraison (FCFA)',t:'number'},{k:'local',l:'Zone locale : paiement à la livraison possible',t:'check'}],e||{},o=>{if(!o.name)return 'Indiquez le nom.';const q={name:o.name,fee:+o.fee||0,local:o.local};e?Object.assign(e,q):D.zones.push({id:nid(D.zones),...q})},e&&(()=>{D.zones=D.zones.filter(z=>z.id!=i)}))},
+ pw:async()=>{const o=$('#po').value,n=$('#pn').value,c=$('#pc').value,e=$('#pe'),r=JSON.parse(localStorage.getItem('hsa'));e.textContent='';if(await hp(o,ub(r.s))!=r.h)return e.textContent='Mot de passe actuel incorrect.';if(n.length<6)return e.textContent='6 caractères minimum.';if(n!==c)return e.textContent='Les deux nouveaux mots de passe sont différents.';const s=crypto.getRandomValues(new Uint8Array(16));localStorage.setItem('hsa',JSON.stringify({s:b64(s),h:await hp(n,s)}));['po','pn','pc'].forEach(i=>$('#'+i).value='');toast('Mot de passe modifié')},
  ss:()=>{D.settings={...D.settings,whatsapp:$('#sw').value.replace(/\D/g,''),msg:$('#sm').value.trim(),orange:$('#so').value.trim(),moov:$('#sv').value.trim()};save();render();toast('Réglages enregistrés')},
  dl:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.S2S='+JSON.stringify(D,null,1)+';\n'],{type:'text/javascript'}));a.download='data.js';a.click();dirty=false;try{localStorage.setItem('s2s_d','0')}catch(e){}render()},
  rs:()=>{if(!confirm('Annuler les modifications faites sur cet appareil ?'))return;try{localStorage.removeItem(K);localStorage.setItem('s2s_d','0')}catch(e){}D=norm(JSON.parse(JSON.stringify(window.S2S||{})));dirty=false;render();toast('Version publiée rechargée')}
@@ -86,7 +96,7 @@ const V={
  p:()=>`<div class="bar"><input id="sq" type="search" placeholder="Rechercher un produit" value="${esc(sq)}" aria-label="Rechercher"><button data-a="np">Ajouter</button></div><div id="pl"></div>`,
  c:()=>`<div class="bar"><button data-a="nc" style="flex:1">Ajouter une catégorie</button></div>`+(D.categories.map(c=>row(c.name,D.products.filter(p=>p.category_id==c.id).length+' produit(s)','ec',c.id)).join('')||'<p class="em">Aucune catégorie.</p>'),
  z:()=>`<div class="bar"><button data-a="nzn" style="flex:1">Ajouter une zone</button></div>`+(D.zones.map(z=>row(z.name,F(z.fee)+(z.local?' · paiement à la livraison possible':''),'ez',z.id)).join('')||'<p class="em">Ajoutez au moins une zone : elle est obligatoire pour commander un produit physique.</p>'),
- s:()=>{const s=D.settings;return `<label for="sw">Numéro WhatsApp de la boutique</label><input id="sw" type="tel" inputmode="numeric" value="${esc(s.whatsapp)}" placeholder="22670000000"><span class="hint">Format international, chiffres seulement, sans le +.</span><label for="sm">Message d'accueil WhatsApp</label><textarea id="sm" rows="2">${esc(s.msg)}</textarea><label for="so">Numéro Orange Money</label><input id="so" type="tel" value="${esc(s.orange)}"><label for="sv">Numéro Moov Money</label><input id="sv" type="tel" value="${esc(s.moov)}"><div class="row"><button data-a="ss">Enregistrer</button></div>`},
+ s:()=>{const s=D.settings;return `<label for="sw">Numéro WhatsApp de la boutique</label><input id="sw" type="tel" inputmode="numeric" value="${esc(s.whatsapp)}" placeholder="22670000000"><span class="hint">Format international, chiffres seulement, sans le +.</span><label for="sm">Message d'accueil WhatsApp</label><textarea id="sm" rows="2">${esc(s.msg)}</textarea><label for="so">Numéro Orange Money</label><input id="so" type="tel" value="${esc(s.orange)}"><label for="sv">Numéro Moov Money</label><input id="sv" type="tel" value="${esc(s.moov)}"><div class="row"><button data-a="ss">Enregistrer</button></div><h2 style="font:800 18px var(--f);margin:26px 0 0">Mot de passe de l'administration</h2><label for="po">Mot de passe actuel</label><input id="po" type="password" autocomplete="current-password"><label for="pn">Nouveau mot de passe</label><input id="pn" type="password" autocomplete="new-password"><label for="pc">Confirmer</label><input id="pc" type="password" autocomplete="new-password"><p class="err" id="pe" role="alert"></p><div class="row"><button class="sec" data-a="pw">Changer le mot de passe</button></div>`},
  b:()=>`<p>${dirty?'<b>Des modifications ne sont pas encore publiées.</b>':'Aucune modification en attente.'}</p><ol><li>Touchez <b>Télécharger data.js</b>.</li><li>Remplacez data.js dans le dossier de votre site, à côté de index.html.</li><li>Rechargez la boutique : vos clients voient les changements.</li></ol><div class="stk"><button data-a="dl">Télécharger data.js</button><a class="lk sec" href="index.html?apercu">Voir l'aperçu de la boutique</a><label class="lk sec" for="imf">Importer un data.js existant</label><input type="file" id="imf" accept=".js,.json,text/javascript" hidden><button class="sec dn" data-a="rs">Annuler mes modifications locales</button></div>`
 };
 function render(){
@@ -102,5 +112,28 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!isStand()
 if(ios&&!isStand())hi.hidden=false;
 hi.onclick=async()=>{if(!dp)return alert("Touchez Partager, puis « Sur l'écran d'accueil ».");const p=dp;hi.hidden=true;p.prompt();await p.userChoice;dp=null};
 addEventListener('appinstalled',done);
-render();
+const enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hp(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},k,256))}
+const getRec=()=>{try{return JSON.parse(localStorage.getItem('hsa')||'null')}catch(e){return null}};
+let started=false,it;
+function lock(){sessionStorage.removeItem('hsu');location.reload()}
+function start(){if(started)return;started=true;document.body.classList.remove('locked');$('#lk').hidden=true;render();
+ const bump=()=>{clearTimeout(it);it=setTimeout(lock,600000)};['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));bump()}
+function unlock(){sessionStorage.setItem('hsu','1');start()}
+$('#lkb').onclick=lock;
+function boot(){const rec=getRec();if(rec&&sessionStorage.getItem('hsu')=='1')return start();
+ document.body.classList.add('locked');$('#lk').hidden=false;
+ $('#lt').textContent=rec?'Administration verrouillée':'Créez votre mot de passe';
+ $('#lh').textContent=rec?'':'6 caractères minimum. Il est enregistré sur cet appareil uniquement.';
+ $('#l2w').hidden=!!rec;$('#lp').autocomplete=rec?'current-password':'new-password';$('#lf').hidden=!rec;
+ $('#lf').onclick=()=>{if(confirm("Cela supprime le mot de passe et les modifications non publiées de cet appareil. Les données déjà publiées dans data.js ne sont pas touchées. Continuer ?")){['hsa','hsn','hsw',K,'s2s_d'].forEach(k=>localStorage.removeItem(k));location.reload()}};
+ $('#lform').onsubmit=async e=>{e.preventDefault();const er=$('#le'),p=$('#lp').value;er.textContent='';
+  if(!window.crypto||!crypto.subtle)return er.textContent='Ouvrez le site en https pour utiliser le mot de passe.';
+  if(!rec){if(p.length<6)return er.textContent='6 caractères minimum.';if(p!==$('#l2').value)return er.textContent='Les deux mots de passe sont différents.';
+   const s=crypto.getRandomValues(new Uint8Array(16));localStorage.setItem('hsa',JSON.stringify({s:b64(s),h:await hp(p,s)}));return unlock()}
+  const w=+localStorage.getItem('hsw')||0;if(Date.now()<w)return er.textContent='Trop d\'essais. Patientez '+Math.ceil((w-Date.now())/1000)+' s.';
+  if(await hp(p,ub(rec.s))==rec.h){localStorage.removeItem('hsn');return unlock()}
+  const n=(+localStorage.getItem('hsn')||0)+1;localStorage.setItem('hsn',n);if(n>=5)localStorage.setItem('hsw',Date.now()+30000*Math.min(n-4,10));
+  er.textContent='Mot de passe incorrect.';$('#lp').value=''}}
+boot();
 </script></body></html>
