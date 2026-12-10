@@ -48,6 +48,12 @@
       "name": "Ouagadougou ",
       "fee": 0,
       "local": false
+    },
+    {
+      "id": 1796575808283,
+      "name": "KOUDOUGOU",
+      "fee": 1000,
+      "local": false
     }
   ]
 }
